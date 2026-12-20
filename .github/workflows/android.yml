@@ -1,0 +1,43 @@
+
+name: Build OfflineTune APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare project
+        run: |
+          mkdir -p project
+          unzip -q OfflineTune-AndroidStudio.zip -d project
+          cd project
+          chmod +x gradlew
+          echo "APK_PATH=$GITHUB_WORKSPACE/project/app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_ENV
+
+      - name: Build APK
+        run: |
+          cd project
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OfflineTune-debug
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
+          retention-days: 7
