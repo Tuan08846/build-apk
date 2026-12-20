@@ -19,20 +19,18 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-  uses: android-actions/setup-android@v3
-  with:
-    packages: platform-tools
-    accept-android-sdk-licenses: true
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          accept-android-sdk-licenses: true
 
       - name: Prepare project
         run: |
           PROJECT_DIR=""
 
-          # Case 1: Source code is already in repository root
           if [ -f app/build.gradle.kts ]; then
             PROJECT_DIR="$GITHUB_WORKSPACE"
           else
-            # Case 2: Find ZIP anywhere in repository
             ZIP_FILE=$(find . -type f -iname "*.zip" \
               -not -path "./.git/*" | head -n 1)
 
@@ -41,7 +39,6 @@ jobs:
               unzip -q "$ZIP_FILE" -d project
             fi
 
-            # Find the actual Android project folder
             APP_FILE=$(find project -type f \
               -path "*/app/build.gradle.kts" \
               -print -quit 2>/dev/null)
@@ -54,9 +51,8 @@ jobs:
             fi
 
             if [ -z "$APP_FILE" ]; then
-              echo "ERROR: Cannot find app/build.gradle.kts"
-              echo "Repository files:"
-              find . -maxdepth 3 -type f | head -100
+              echo "ERROR: Cannot find Android project"
+              find . -maxdepth 4 -type f
               exit 1
             fi
 
@@ -66,7 +62,7 @@ jobs:
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           chmod +x "$PROJECT_DIR/gradlew"
-          echo "Project found at: $PROJECT_DIR"
+          echo "Project found: $PROJECT_DIR"
 
       - name: Install Android SDK
         run: |
